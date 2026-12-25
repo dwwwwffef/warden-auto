@@ -42,7 +42,7 @@ public final class HotbarConsumablesController {
             if (useTicks <= 0 || !player.isUsingItem()) {
                 client.options.useKey.setPressed(false);
                 if (previousSlot != -1) {
-                    player.getInventory().selectedSlot = previousSlot;
+                    player.getInventory().setSelectedSlot(previousSlot);
                     previousSlot = -1;
                 }
                 state = State.IDLE;
@@ -74,8 +74,8 @@ public final class HotbarConsumablesController {
 
     private static void startUsing(MinecraftClient client, ClientPlayerEntity player,
                                    int slot, State newState, int ticks) {
-        previousSlot = player.getInventory().selectedSlot;
-        player.getInventory().selectedSlot = slot;
+        previousSlot = player.getInventory().getSelectedSlot();
+        player.getInventory().setSelectedSlot(slot);
         client.interactionManager.interactItem(player, Hand.MAIN_HAND);
         client.options.useKey.setPressed(true);
         state = newState;

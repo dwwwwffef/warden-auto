@@ -176,7 +176,10 @@ public final class WardenMenuScreen extends Screen {
         // Тёмная карточка в стиле современного AI/панельного UI (как у Claude)
         context.fill(0, 0, this.width, this.height, 0x88000000);
         context.fill(x, y, x + panelW, y + panelH, 0xF218181B);
-        context.drawBorder(x, y, panelW, panelH, 0xFF3F3F46);
+        context.fill(x, y, x + panelW, y + 1, 0xFF3F3F46);
+        context.fill(x, y + panelH - 1, x + panelW, y + panelH, 0xFF3F3F46);
+        context.fill(x, y + 1, x + 1, y + panelH - 1, 0xFF3F3F46);
+        context.fill(x + panelW - 1, y + 1, x + panelW, y + panelH - 1, 0xFF3F3F46);
         context.fill(x, y, x + panelW, y + 20, 0xFF27272A);
         context.drawTextWithShadow(this.textRenderer, Text.literal("Warden Auto  •  Панель управления"), x + 10, y + 6, 0xFFF4F4F5);
 
