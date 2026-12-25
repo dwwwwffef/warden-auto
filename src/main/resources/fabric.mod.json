@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "warden-recorder",
+  "version": "${version}",
+  "name": "Warden Recorder",
+  "description": "Records your own movement and camera deltas to CSV.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.warden.recorder.RecorderClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
