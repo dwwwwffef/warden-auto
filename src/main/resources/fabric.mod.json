@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "warden_auto",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "name": "Warden Auto",
-  "description": "Standalone Fabric 1.21.11 client companion for warden_path.json replay, GUI menu, chest binding, and automation.",
+  "description": "Standalone Fabric 1.21.11 client companion for warden_path.json replay, GUI menu, PvP guard, hand-picked items, and chest logistics.",
   "license": "All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {

@@ -16,19 +16,30 @@ public final class AutoConfig {
 
     public boolean autoEat = true;
     public boolean autoPotion = true;
-    public boolean autoReturnOnLowSlots = true;
+    public boolean autoStorageOnLowSlots = true;
+    public boolean followTrails = false;
     public boolean loopPath = false;
+
     public int lowFood = 14;
     public float lowHealth = 12.0f;
-    public int minFreeSlots = 5;
+
+    // Свободные слоты именно в основном инвентаре (9..35, без хотбара)
+    public int minFreeMainSlots = 7;
+
+    // Сколько держать еды и зелий в инвентаре (включая хотбар)
+    public int targetFoodCount = 32;
+    public int targetPotionCount = 2;
+
     public int lootDelayTicks = 4;
+    public int pvpCooldownSeconds = 15;
+
     public String homeCommand = "/home home";
     public String wardenCommand = "/warp warden";
-    public String foodItemId = "minecraft:golden_carrot";
-    public String potionItemId = "minecraft:potion";
 
-    // Координаты сундуков в формате "x,y,z" (без ручного ввода — привязываются взглядом или открытием)
-    public String supplyChest = "";
+    public String foodKey = "minecraft:golden_carrot|Золотая морковь";
+    public String potionKey = "";
+
+    public List<String> supplyChests = new ArrayList<>();
     public List<String> storageChests = new ArrayList<>();
 
     private AutoConfig() {
@@ -45,12 +56,10 @@ public final class AutoConfig {
                 AutoConfig loaded = GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), AutoConfig.class);
                 if (loaded != null) {
                     instance = loaded;
-                    if (instance.storageChests == null) {
-                        instance.storageChests = new ArrayList<>();
-                    }
-                    if (instance.supplyChest == null) {
-                        instance.supplyChest = "";
-                    }
+                    if (instance.supplyChests == null) instance.supplyChests = new ArrayList<>();
+                    if (instance.storageChests == null) instance.storageChests = new ArrayList<>();
+                    if (instance.foodKey == null) instance.foodKey = "";
+                    if (instance.potionKey == null) instance.potionKey = "";
                 }
             } else {
                 save();
@@ -67,5 +76,17 @@ public final class AutoConfig {
         } catch (IOException e) {
             System.err.println("[warden_auto] Config save error: " + e);
         }
+    }
+
+    public static String extractId(String key) {
+        if (key == null || key.isBlank()) return "";
+        int bar = key.indexOf('|');
+        return bar >= 0 ? key.substring(0, bar).trim() : key.trim();
+    }
+
+    public static String extractLabel(String key) {
+        if (key == null || key.isBlank()) return "не задано";
+        int bar = key.indexOf('|');
+        return bar >= 0 ? key.substring(bar + 1).trim() : key.trim();
     }
 }

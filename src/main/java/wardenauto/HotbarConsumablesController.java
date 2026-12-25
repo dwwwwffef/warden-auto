@@ -4,13 +4,11 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Hand;
 
 public final class HotbarConsumablesController {
     public enum State { IDLE, EATING, DRINKING, NEED_RESUPPLY }
-
-    private static final int FOOD_SLOT = 0;
-    private static final int POTION_SLOT = 1;
 
     private static State state = State.IDLE;
     private static int previousSlot = -1;
@@ -25,9 +23,7 @@ public final class HotbarConsumablesController {
     }
 
     public static void tick(MinecraftClient client) {
-        if (client.player == null || client.interactionManager == null || client.currentScreen != null) {
-            return;
-        }
+        if (client == null || client.player == null || client.interactionManager == null || client.currentScreen != null) return;
         AutoConfig cfg = AutoConfig.get();
         ClientPlayerEntity player = client.player;
 
@@ -51,25 +47,37 @@ public final class HotbarConsumablesController {
             return;
         }
 
-        if (cfg.autoPotion && player.getHealth() <= cfg.lowHealth
+        String potionId = AutoConfig.extractId(cfg.potionKey);
+        if (cfg.autoPotion && !potionId.isEmpty() && player.getHealth() <= cfg.lowHealth
                 && !player.hasStatusEffect(StatusEffects.REGENERATION)) {
-            ItemStack potion = player.getInventory().getStack(POTION_SLOT);
-            if (potion.isEmpty()) {
+            int slot = findHotbarSlot(player, potionId);
+            if (slot < 0) {
                 state = State.NEED_RESUPPLY;
                 return;
             }
-            startUsing(client, player, POTION_SLOT, State.DRINKING, 34);
+            startUsing(client, player, slot, State.DRINKING, 34);
             return;
         }
 
-        if (cfg.autoEat && player.getHungerManager().getFoodLevel() <= cfg.lowFood) {
-            ItemStack food = player.getInventory().getStack(FOOD_SLOT);
-            if (food.isEmpty()) {
+        String foodId = AutoConfig.extractId(cfg.foodKey);
+        if (cfg.autoEat && !foodId.isEmpty() && player.getHungerManager().getFoodLevel() <= cfg.lowFood) {
+            int slot = findHotbarSlot(player, foodId);
+            if (slot < 0) {
                 state = State.NEED_RESUPPLY;
                 return;
             }
-            startUsing(client, player, FOOD_SLOT, State.EATING, 34);
+            startUsing(client, player, slot, State.EATING, 34);
         }
+    }
+
+    private static int findHotbarSlot(ClientPlayerEntity player, String itemId) {
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = player.getInventory().getStack(i);
+            if (!stack.isEmpty() && Registries.ITEM.getId(stack.getItem()).toString().equals(itemId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static void startUsing(MinecraftClient client, ClientPlayerEntity player,
